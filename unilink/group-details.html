@@ -3,7 +3,7 @@
 <head>
     <link rel="stylesheet" href="style.css">
     <meta charset="UTF-8">
-    <title>UniLink - تفاصيل القروب</title>
+    <title>UniLink - تفاصيل المجموعة</title>
 </head>
 <body>
     <header>
@@ -11,11 +11,11 @@
         <nav><ul>
                 <li><a href="login.html">تسجيل الدخول</a></li>
                 <li><a href="universities.html">الجامعات</a></li>
-                <li><a href="add-group-form.html">أضف قروب</a></li>
-                <li><a href="my-groups.html">القروبات</a></li>
+                <li><a href="add-group-form.html">أضف مجموعة</a></li>
+                <li><a href="my-groups.html">المجموعات</a></li>
                 <li><a href="community.html">المجتمع</a></li>
             </ul></nav>
-        <div><h1>UniLink</h1></div>
+        <div><img src="images/unilink-logo.png" class="site-logo" alt="UniLink"></div>
     </header>
     <main>
         <section>
@@ -23,26 +23,46 @@
             <p id="group-meta">معلومات المجموعة والكلية والجامعة</p>
             <p id="group-leader-info"></p>
             <div class="action-box">
-                <a href="verify-email.html" class="btn-main">تحقق من البريد الجامعي للانضمام</a>
+                <button id="join-group" type="button" class="btn-main" disabled>انضم للمجموعة</button>
                 <a id="group-files-link" href="group-files.html" class="btn-back">ملفات المجموعة</a>
             </div>
+            <p id="join-result" aria-live="polite"></p>
         </section>
     </main>
+    <script src="app.js"></script>
     <script>
-        var params = new URLSearchParams(window.location.search);
-        var title = params.get('title');
-        var code = params.get('code');
-        var uni = params.get('uni');
-        var leader = params.get('leader');
-        var time = params.get('time');
-        if (title || code || uni) {
-            document.getElementById('group-title').textContent = (title || 'مجموعة دراسية') + (code ? ' | ' + code : '');
-            document.getElementById('group-meta').textContent = 'الجامعة: ' + (uni || 'جامعة الأمير سطام بن عبدالعزيز');
-            if (leader || time) {
-                document.getElementById('group-leader-info').textContent = 'المشرف: ' + (leader || '—') + (time ? ' | الموعد: ' + time : '');
-            }
-            document.getElementById('group-files-link').href = 'group-files.html?title=' + encodeURIComponent(title || '') + '&code=' + encodeURIComponent(code || '');
+        var params = new URLSearchParams(location.search);
+        var id = Number(params.get('id')) || 0;
+        var joinButton = document.getElementById('join-group');
+        var joinResult = document.getElementById('join-result');
+        async function loadDetails() {
+            try {
+                if (!id) throw new Error('اختاري المجموعة من صفحة المجموعات');
+                var result = await groupAPI('detail', {id:id});
+                var g = result.group;
+                document.getElementById('group-title').textContent = g.group_name + ' | ' + g.course_code;
+                document.getElementById('group-meta').textContent = 'الجامعة: ' + g.university + ' | الكلية: ' + g.college + ' | المستوى: ' + g.level;
+                document.getElementById('group-leader-info').textContent = 'المشرف: ' + g.leader_name + (g.meeting_time ? ' | الموعد: ' + g.meeting_time : '');
+                document.getElementById('group-files-link').href = groupFilesUrl(g);
+                joinButton.disabled = false;
+            } catch (error) { joinResult.textContent = error.message; document.getElementById('group-files-link').hidden = true; }
         }
+        async function joinGroup() {
+            joinButton.disabled = true;
+            joinResult.textContent = '';
+            try {
+                var result = await groupAPI('join', {id:id});
+                if (result.needs_verification) { location.href = 'verify-email.html?id=' + id; return; }
+                var a = document.createElement('a');
+                a.href = result.invite_link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'btn-main'; a.textContent = 'فتح رابط المجموعة';
+                joinResult.appendChild(a);
+            } catch (error) {
+                if (error.status === 401) { loginForPage(); return; }
+                joinResult.textContent = error.message;
+            } finally { joinButton.disabled = false; }
+        }
+        joinButton.addEventListener('click', joinGroup);
+        loadDetails().then(function(){ if (params.get('joined') === '1' && !joinButton.disabled) joinGroup(); });
     </script>
 </body>
 </html>

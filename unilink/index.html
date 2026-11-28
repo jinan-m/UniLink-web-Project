@@ -7,12 +7,12 @@
 </head>
 <body>
     <header>
-        <div><h1>UniLink</h1></div>
+       <img src="images/unilink-logo.png" class="site-logo" alt="UniLink">
         <nav><ul>
                 <li><a href="login.html">تسجيل الدخول</a></li>
                 <li><a href="universities.html">الجامعات</a></li>
-                <li><a href="add-group-form.html">أضف قروب</a></li>
-                <li><a href="my-groups.html">القروبات</a></li>
+                <li><a href="add-group-form.html">أضف مجموعة</a></li>
+                <li><a href="my-groups.html">المجموعات</a></li>
                 <li><a href="community.html">المجتمع</a></li>
             </ul></nav>
     </header>
@@ -21,19 +21,19 @@
         <section>
             <p>بوابتك لمجموعات طلاب الجامعات</p>
             <h2>دخول فوري لمجموعات جامعتك</h2>
-            <p>وفّر وقتك بالوصول إلى قروبات موثوقة لكل الجامعات مقسمة ومنظمة حسب التخصصات والكليات</p>
+            <p>وفّر وقتك بالوصول إلى مجموعات موثوقة لكل الجامعات مقسمة ومنظمة حسب التخصصات والكليات</p>
 
             <div class="cards-grid">
-                <article><h3>دخول فوري</h3><p>بدون خطوات معقدة</p></article>
-                <article><h3>طلاب فقط</h3><p>كل القروبات مخصصة لطلاب الجامعة</p></article>
-                <article><h3>كل الكليات</h3><p>قروبات جميع التخصصات</p></article>
-                <article><h3>خصوصية</h3><p>بيئة آمنة ومنظمة للطلاب</p></article>
+                <article><h4>دخول فوري</h4><p>بدون خطوات معقدة</p></article>
+                <article><h4>طلاب فقط</h4><p>كل المجموعات مخصصة لطلاب الجامعة</p></article>
+                <article><h4>كل الكليات</h4><p>مجموعات كل كلية وتخصص </p></article>
+                <article><h4>خصوصية</h4><p>ما نعرض رقمك ولا نشاركه</p></article>
             </div>
         </section>
 
         <section>
             <h2>اختر جامعتك</h2>
-            <p>استعرض جامعتك وتصفح قروبات الكليات والتخصصات</p>
+            <p>استعرض جامعتك وتصفح مجموعات الكليات والتخصصات</p>
 
             <form onsubmit="event.preventDefault();">
                 <div>
@@ -60,178 +60,172 @@
                     <input type="search" id="search-uni" onkeyup="filterUniversities(this.value)" placeholder="ابحث عن اسم الجامعة ...">
                 </div>
             </form>
+            <div id="all" class="region-content"></div>
+<div id="riyadh" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الأمير سطام بن عبدالعزيز">
+        <img src="images/universities/psau.png" class="uni-logo" alt="شعار جامعة الأمير سطام">
+        <h4>جامعة الأمير سطام بن عبدالعزيز</h4>
+        <p>  الخرج (منطقة الرياض)</p>
+        <a href="university-groups.html?uni=sattam" class="card-btn">دخول الجامعة</a>
+    </article>
 
-            <div id="all" class="region-content">
-                <article class="uni-card" data-name="جامعة الأمير سطام بن عبدالعزيز">
-                    <h4>جامعة الأمير سطام بن عبدالعزيز</h4>
-                    <p>الدلم - الخرج (منطقة الرياض)</p>
-                    <a href="university-groups.html?uni=sattam" class="card-btn">نقل للجامعة</a>
-                </article>
-                <article class="uni-card" data-name="جامعة الأميرة نورة بنت عبدالرحمن">
-                    <h4>جامعة الأميرة نورة بنت عبدالرحمن</h4>
-                    <p>الرياض (منطقة الرياض)</p>
-                    <a href="university-groups.html?uni=nourah" class="card-btn">نقل للجامعة</a>
-                </article>
-                <article class="uni-card" data-name="جامعة الملك سعود">
-                    <h4>جامعة الملك سعود</h4>
-                    <p>الرياض (منطقة الرياض)</p>
-                    <a href="university-groups.html?uni=saud" class="card-btn">نقل للجامعة</a>
-                </article>
-                <article class="uni-card" data-name="جامعة الملك عبدالعزيز">
-                    <h4>جامعة الملك عبدالعزيز</h4>
-                    <p>جدة (منطقة مكة المكرمة)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك عبدالعزيز', false)">نقل للجامعة</button>
-                </article>
-                <article class="uni-card" data-name="جامعة الإمام عبدالرحمن بن الفيصل">
-                    <h4>جامعة الإمام عبدالرحمن بن الفيصل</h4>
-                    <p>الدمام (المنطقة الشرقية)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الإمام عبدالرحمن بن الفيصل', false)">نقل للجامعة</button>
-                </article>
-                <article class="uni-card" data-name="جامعة تبوك">
-                    <h4>جامعة تبوك</h4>
-                    <p>تبوك (منطقة تبوك)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة تبوك', false)">نقل للجامعة</button>
-                </article>
-            </div>
+    <article class="uni-card" data-name="جامعة الأميرة نورة بنت عبدالرحمن">
+        <img src="images/universities/pnu.png" class="uni-logo pnu-logo" alt="شعار جامعة الأميرة نورة">
+        <h4>جامعة الأميرة نورة بنت عبدالرحمن</h4>
+        <p>الرياض (منطقة الرياض)</p>
+        <a href="university-groups.html?uni=nourah" class="card-btn">دخول الجامعة</a>
+    </article>
 
-            <div id="riyadh" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الأمير سطام بن عبدالعزيز">
-                    <h4>جامعة الأمير سطام بن عبدالعزيز</h4>
-                    <p>الدلم - الخرج (منطقة الرياض)</p>
-                    <a href="university-groups.html?uni=sattam" class="card-btn">نقل للجامعة</a>
-                </article>
-                <article class="uni-card" data-name="جامعة الأميرة نورة بنت عبدالرحمن">
-                    <h4>جامعة الأميرة نورة بنت عبدالرحمن</h4>
-                    <p>الرياض (منطقة الرياض)</p>
-                    <a href="university-groups.html?uni=nourah" class="card-btn">نقل للجامعة</a>
-                </article>
-                <article class="uni-card" data-name="جامعة الملك سعود">
-                    <h4>جامعة الملك سعود</h4>
-                    <p>الرياض (منطقة الرياض)</p>
-                    <a href="university-groups.html?uni=saud" class="card-btn">نقل للجامعة</a>
-                </article>
-            </div>
+    <article class="uni-card" data-name="جامعة الملك سعود">
+        <img src="images/universities/ksu.png" class="uni-logo" alt="شعار جامعة الملك سعود">
+        <h4>جامعة الملك سعود</h4>
+        <p>الرياض (منطقة الرياض)</p>
+        <a href="university-groups.html?uni=saud" class="card-btn">دخول الجامعة</a>
+    </article>
+</div>
 
-            <div id="makkah" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الملك عبدالعزيز">
-                    <h4>جامعة الملك عبدالعزيز</h4>
-                    <p>جدة (منطقة مكة المكرمة)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك عبدالعزيز', false)">نقل للجامعة</button>
-                </article>
-                <article class="uni-card" data-name="جامعة أم القرى">
-                    <h4>جامعة أم القرى</h4>
-                    <p>مكة المكرمة (منطقة مكة المكرمة)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة أم القرى', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="makkah" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الملك عبدالعزيز">
+        <img src="images/universities/kau.png" class="uni-logo" alt="شعار جامعة الملك عبدالعزيز">
+        <h4>جامعة الملك عبدالعزيز</h4>
+        <p>جدة (منطقة مكة المكرمة)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك عبدالعزيز', false)">دخول الجامعة</button>
+    </article>
 
-            <div id="madinah" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة طيبة">
-                    <h4>جامعة طيبة</h4>
-                    <p>المدينة المنورة (منطقة المدينة المنورة)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة طيبة', false)">نقل للجامعة</button>
-                </article>
-                <article class="uni-card" data-name="الجامعة الإسلامية">
-                    <h4>الجامعة الإسلامية</h4>
-                    <p>المدينة المنورة (منطقة المدينة المنورة)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('الجامعة الإسلامية', false)">نقل للجامعة</button>
-                </article>
-            </div>
+    <article class="uni-card" data-name="جامعة أم القرى">
+        <img src="images/universities/uqu.svg" class="uni-logo" alt="شعار جامعة أم القرى">
+        <h4>جامعة أم القرى</h4>
+        <p>مكة المكرمة (منطقة مكة المكرمة)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة أم القرى', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="eastern" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الإمام عبدالرحمن بن الفيصل">
-                    <h4>جامعة الإمام عبدالرحمن بن الفيصل</h4>
-                    <p>الدمام (المنطقة الشرقية)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الإمام عبدالرحمن بن الفيصل', false)">نقل للجامعة</button>
-                </article>
-                <article class="uni-card" data-name="جامعة الملك فهد للبترول والمعادن">
-                    <h4>جامعة الملك فهد للبترول والمعادن</h4>
-                    <p>الظهران (المنطقة الشرقية)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك فهد للبترول والمعادن', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="madinah" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة طيبة">
+        <img src="images/universities/taibah.svg" class="uni-logo" alt="شعار جامعة طيبة">
+        <h4>جامعة طيبة</h4>
+        <p>المدينة المنورة (منطقة المدينة المنورة)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة طيبة', false)">دخول الجامعة</button>
+    </article>
 
-            <div id="qassim" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة القصيم">
-                    <h4>جامعة القصيم</h4>
-                    <p>بريدة (منطقة القصيم)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة القصيم', false)">نقل للجامعة</button>
-                </article>
-            </div>
+    <article class="uni-card" data-name="الجامعة الإسلامية">
+        <img src="images/universities/iu.png" class="uni-logo" alt="شعار الجامعة الإسلامية">
+        <h4>الجامعة الإسلامية</h4>
+        <p>المدينة المنورة (منطقة المدينة المنورة)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('الجامعة الإسلامية', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="asir" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الملك خالد">
-                    <h4>جامعة الملك خالد</h4>
-                    <p>أبها (منطقة عسير)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك خالد', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="eastern" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الإمام عبدالرحمن بن الفيصل">
+        <img src="images/universities/iau.png" class="uni-logo" alt="شعار جامعة الإمام عبدالرحمن بن فيصل">
+        <h4>جامعة الإمام عبدالرحمن بن الفيصل</h4>
+        <p>الدمام (المنطقة الشرقية)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الإمام عبدالرحمن بن الفيصل', false)">دخول الجامعة</button>
+    </article>
 
-            <div id="tabuk" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة تبوك">
-                    <h4>جامعة تبوك</h4>
-                    <p>تبوك (منطقة تبوك)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة تبوك', false)">نقل للجامعة</button>
-                </article>
-            </div>
+    <article class="uni-card" data-name="جامعة الملك فهد للبترول والمعادن">
+        <img src="images/universities/kfupm.svg" class="uni-logo" alt="شعار جامعة الملك فهد للبترول والمعادن">
+        <h4>جامعة الملك فهد للبترول والمعادن</h4>
+        <p>الظهران (المنطقة الشرقية)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك فهد للبترول والمعادن', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="hail" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة حائل">
-                    <h4>جامعة حائل</h4>
-                    <p>حائل (منطقة حائل)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة حائل', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="qassim" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة القصيم">
+        <img src="images/universities/qu.svg" class="uni-logo" alt="شعار جامعة القصيم">
+        <h4>جامعة القصيم</h4>
+        <p>بريدة (منطقة القصيم)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة القصيم', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="northern_borders" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الحدود الشمالية">
-                    <h4>جامعة الحدود الشمالية</h4>
-                    <p>عرعر (منطقة الحدود الشمالية)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الحدود الشمالية', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="asir" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الملك خالد">
+        <img src="images/universities/kku.png" class="uni-logo kku-logo" alt="شعار جامعة الملك خالد">
+        <h4>جامعة الملك خالد</h4>
+        <p>أبها (منطقة عسير)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الملك خالد', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="jazan" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة جازان">
-                    <h4>جامعة جازان</h4>
-                    <p>جازان (منطقة جازان)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة جازان', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="tabuk" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة تبوك">
+        <img src="images/universities/ut.png" class="uni-logo" alt="شعار جامعة تبوك">
+        <h4>جامعة تبوك</h4>
+        <p>تبوك (منطقة تبوك)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة تبوك', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="najran" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة نجران">
-                    <h4>جامعة نجران</h4>
-                    <p>نجران (منطقة نجران)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة نجران', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="hail" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة حائل">
+        <img src="images/universities/uoh.png" class="uni-logo" alt="شعار جامعة حائل">
+        <h4>جامعة حائل</h4>
+        <p>حائل (منطقة حائل)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة حائل', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="bahah" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الباحة">
-                    <h4>جامعة الباحة</h4>
-                    <p>الباحة (منطقة الباحة)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الباحة', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="northern_borders" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الحدود الشمالية">
+        <img src="images/universities/nbu.svg" class="uni-logo" alt="شعار جامعة الحدود الشمالية">
+        <h4>جامعة الحدود الشمالية</h4>
+        <p>عرعر (منطقة الحدود الشمالية)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الحدود الشمالية', false)">دخول الجامعة</button>
+    </article>
+</div>
 
-            <div id="jouf" class="region-content" style="display:none;">
-                <article class="uni-card" data-name="جامعة الجوف">
-                    <h4>جامعة الجوف</h4>
-                    <p>سكاكا (منطقة الجوف)</p>
-                    <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الجوف', false)">نقل للجامعة</button>
-                </article>
-            </div>
+<div id="jazan" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة جازان">
+        <img src="images/universities/jazanu.svg" class="uni-logo" alt="شعار جامعة جازان">
+        <h4>جامعة جازان</h4>
+        <p>جازان (منطقة جازان)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة جازان', false)">دخول الجامعة</button>
+    </article>
+</div>
+
+<div id="najran" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة نجران">
+        <img src="images/universities/nu.svg" class="uni-logo" alt="شعار جامعة نجران">
+        <h4>جامعة نجران</h4>
+        <p>نجران (منطقة نجران)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة نجران', false)">دخول الجامعة</button>
+    </article>
+</div>
+
+<div id="bahah" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الباحة">
+        <img src="images/universities/bu.svg" class="uni-logo" alt="شعار جامعة الباحة">
+        <h4>جامعة الباحة</h4>
+        <p>الباحة (منطقة الباحة)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الباحة', false)">دخول الجامعة</button>
+    </article>
+</div>
+
+<div id="jouf" class="region-content" style="display:none;">
+    <article class="uni-card" data-name="جامعة الجوف">
+        <img src="images/universities/ju.svg" class="uni-logo" alt="شعار جامعة الجوف">
+        <h4>جامعة الجوف</h4>
+        <p>سكاكا (منطقة الجوف)</p>
+        <button type="button" class="card-btn" onclick="handleUniversitySelect('جامعة الجوف', false)">دخول الجامعة</button>
+    </article>
+</div>
+
         </section>
     </main>
 
     <script src="app.js"></script>
     <script>
         function showRegionData(regionId) {
-            document.querySelectorAll('.region-content').forEach(function(el) { el.style.display = 'none'; });
+            document.querySelectorAll('.region-content').forEach(function(el) {
+                el.style.display = 'none';
+            });
             var target = document.getElementById(regionId);
             if (target) target.style.display = 'grid';
         }
+
         function filterUniversities(text) {
             var q = text.trim();
             document.querySelectorAll('.uni-card').forEach(function(card) {
@@ -239,6 +233,13 @@
                 card.style.display = (!q || name.indexOf(q) !== -1) ? 'flex' : 'none';
             });
         }
+
+        var all = document.getElementById('all');
+        all.innerHTML = '';
+
+        document.querySelectorAll('.region-content:not(#all) .uni-card').forEach(function(card) {
+            all.appendChild(card.cloneNode(true));
+        });
     </script>
 </body>
 </html>

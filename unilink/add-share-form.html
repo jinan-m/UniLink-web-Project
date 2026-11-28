@@ -11,11 +11,11 @@
         <nav><ul>
                 <li><a href="login.html">تسجيل الدخول</a></li>
                 <li><a href="universities.html">الجامعات</a></li>
-                <li><a href="add-group-form.html">أضف قروب</a></li>
-                <li><a href="my-groups.html">القروبات</a></li>
+                <li><a href="add-group-form.html">أضف مجموعة</a></li>
+                <li><a href="my-groups.html">المجموعات</a></li>
                 <li><a href="community.html">المجتمع</a></li>
             </ul></nav>
-        <div><h1>UniLink</h1></div>
+        <div><img src="images/unilink-logo.png" class="site-logo" alt="UniLink"></div>
     </header>
 
     <main>
@@ -45,8 +45,6 @@
                         <option value="">اختر نوع المصدر</option>
                         <option value="نص">نص</option>
                         <option value="ملف">ملف</option>
-                        <option value="فيديو">فيديو</option>
-                        <option value="صوت">صوت</option>
                     </select>
                 </div>
                 <div id="text-input-box" style="display:none;">
@@ -54,8 +52,8 @@
                     <textarea id="text_body" rows="4" placeholder="اكتب النص أو الملخص هنا..."></textarea>
                 </div>
                 <div id="file-input-box" style="display:none;">
-                    <label id="file-label" for="source_file">رفع الملف</label>
-                    <input id="source_file" type="file">
+                    <label for="source_file">اختيار ملف PDF جاهز</label>
+                    <select id="source_file"><option value="">اختر الملف</option></select>
                 </div>
                 <div>
                     <label for="summary">الملخص</label>
@@ -70,65 +68,50 @@
     </main>
 
     <script src="app.js"></script>
+    <script src="resources.js"></script>
     <script>
-        var u = getCurrentUser();
-        if (u && u.university && u.university !== 'كل الجامعات') {
-            document.getElementById('university').value = u.university;
-        }
+        var form = document.querySelector('form');
+        var submitButton = form.querySelector('button[type="submit"]');
+        var uniSelect = document.getElementById('university');
+        var fileSelect = document.getElementById('source_file');
+        submitButton.disabled = true;
+        var params = new URLSearchParams(location.search);
+        document.getElementById('course_code').value = params.get('course_code') || '';
+        if (params.get('university')) uniSelect.value = params.get('university');
+        readyResources.forEach(function(r) { fileSelect.add(new Option(r.title,r.name)); });
+        sessionUser().then(function(u) {
+            if (!u) { loginForPage(); return; }
+            if (u.role !== 'leader') {
+                uniSelect.value = u.university;
+                uniSelect.disabled = true;
+            }
+            submitButton.disabled = false;
+        }).catch(function(error) { alert(error.message); });
         function toggleSourceInputs(typeVal) {
-            var textBox = document.getElementById('text-input-box');
-            var fileBox = document.getElementById('file-input-box');
-            var fileInput = document.getElementById('source_file');
-            var fileLabel = document.getElementById('file-label');
-            textBox.style.display = 'none';
-            fileBox.style.display = 'none';
-            if (typeVal === 'نص') textBox.style.display = 'flex';
-            else if (typeVal === 'ملف') {
-                fileBox.style.display = 'flex';
-                fileLabel.textContent = 'ارفع الملف (PDF, DOCX, PPTX, TXT...)';
-                fileInput.accept = '.pdf,.doc,.docx,.ppt,.pptx,.txt,.zip';
-            } else if (typeVal === 'فيديو') {
-                fileBox.style.display = 'flex';
-                fileLabel.textContent = 'ارفع مقطع الفيديو (MP4, MOV, WEBM...)';
-                fileInput.accept = 'video/*';
-            } else if (typeVal === 'صوت') {
-                fileBox.style.display = 'flex';
-                fileLabel.textContent = 'ارفع الملف الصوتي (MP3, WAV, M4A...)';
-                fileInput.accept = 'audio/*';
-            }
+            document.getElementById('text-input-box').style.display = typeVal === 'نص' ? 'flex' : 'none';
+            document.getElementById('file-input-box').style.display = typeVal === 'ملف' ? 'flex' : 'none';
+            document.getElementById('text_body').required = typeVal === 'نص';
+            fileSelect.required = typeVal === 'ملف';
         }
-        function saveNewContent(e) {
+        async function saveNewContent(e) {
             e.preventDefault();
-            var fileInput = document.getElementById('source_file');
-            var fileName = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : '';
-            var contents = getContents();
-            var curr = getCurrentUser();
-            var courseCode = document.getElementById('course_code').value.trim();
-            var titleVal = document.getElementById('title').value.trim();
-            var summaryVal = document.getElementById('summary').value.trim();
-            var authorName = (curr && curr.name) ? curr.name : 'شهد';
-
-            contents.unshift({
-                university: document.getElementById('university').value.trim(),
-                course_code: courseCode,
-                title: titleVal,
-                content_type: document.getElementById('content_type').value,
-                summary: summaryVal,
-                text_body: document.getElementById('text_body').value.trim(),
-                file_name: fileName,
-                author: authorName
-            });
-            saveContents(contents);
-
-            if (courseCode && fileName) {
-                addGroupFile(courseCode, {
-                    title: titleVal,
-                    fileName: fileName,
-                    note: summaryVal,
-                    author: authorName
+            submitButton.disabled = true;
+            var type = document.getElementById('content_type').value;
+            try {
+                await shareAPI('add', {
+                    university:uniSelect.value,
+                    course_code:document.getElementById('course_code').value.trim(),
+                    title:document.getElementById('title').value.trim(),
+                    content_type:type,
+                    summary:document.getElementById('summary').value.trim(),
+                    text_body:type === 'نص' ? document.getElementById('text_body').value.trim() : '',
+                    file_name:type === 'ملف' ? fileSelect.value : ''
                 });
-            }
-            window.location.href = 'community.html';
+                location.href = 'community.html';
+            } catch(error) {
+                if (error.status === 401) { loginForPage(); return; }
+                alert(error.message);
+            } finally { submitButton.disabled = false; }
         }
     </script>
 </body>

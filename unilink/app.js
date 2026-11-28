@@ -130,159 +130,100 @@ function saveUsers(users) {
 }
 
 function getCurrentUser() {
-    try { return JSON.parse(localStorage.getItem('unilink_current_user') || 'null'); }
-    catch (e) { return null; }
+    try {
+        var user = JSON.parse(localStorage.getItem('unilink_current_user') || 'null');
+        return user && user.id ? user : null;
+    } catch (e) { return null; }
 }
 
 function setCurrentUser(user) {
+    if (!user) {
+        localStorage.removeItem('unilink_current_user');
+        return;
+    }
     localStorage.setItem('unilink_current_user', JSON.stringify(user));
 }
 
 function isLeaderUser(userObj) {
     var u = userObj || getCurrentUser();
-    if (!u) return false;
-    if (u.role === 'leader' || u.isAllUniversities === true) return true;
-    var em = String(u.email || '').toLowerCase();
-    return em.indexOf('leader') !== -1 || em.indexOf('ليدر') !== -1;
+    return !!u && u.role === 'leader';
 }
 
 function resolveUserFromEmail(emailInput) {
-    var email = String(emailInput || '').trim();
-    var lower = email.toLowerCase();
-    var users = getUsers();
-    var found = users.find(function(u) { return String(u.email || '').toLowerCase() === lower; });
-    if (found) return found;
+    var user = getCurrentUser();
+    var email = String(emailInput || '').trim().toLowerCase();
+    return user && String(user.email || '').toLowerCase() === email ? user : null;
+}
 
-    if (lower.indexOf('leader') !== -1 || lower.indexOf('ليدر') !== -1) {
-        return {
-            name: 'مشرف الجامعات',
-            university: 'كل الجامعات',
-            major: 'الإشراف الأكاديمي العام',
-            email: email,
-            role: 'leader',
-            isAllUniversities: true
-        };
+async function logoutUser(e) {
+    if (e) e.preventDefault();
+    try {
+        var response = await fetch('auth.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'logout' })
+        });
+        var result = await response.json();
+        if (!response.ok || !result.ok) {
+            alert(result.error || 'تعذر تسجيل الخروج');
+            return;
+        }
+        setCurrentUser(null);
+        window.location.href = 'login.html';
+    } catch (error) {
+        alert('حدث خطأ في الاتصال بالسيرفر');
     }
+}
 
-    if (lower.indexOf('janan') !== -1 || lower.indexOf('جنان') !== -1) {
-        return {
-            name: 'جنان',
-            university: 'جامعة الأمير سطام بن عبدالعزيز',
-            major: 'هندسة البرمجيات',
-            email: email,
-            role: 'student'
-        };
+async function syncCurrentUser() {
+    try {
+        var previous = getCurrentUser();
+        var response = await fetch('auth.php?action=me', { cache: 'no-store' });
+        var result = await response.json();
+        var user = null;
+
+        if (response.ok && result.ok && result.user) {
+            user = {
+                id: result.user.id,
+                name: result.user.student_name,
+                university: result.user.university,
+                major: result.user.major,
+                email: result.user.email,
+                role: result.user.role,
+                verified: result.user.verified,
+                isAllUniversities: result.user.role === 'leader'
+            };
+        } else if (response.status !== 401) {
+            return;
+        }
+
+        setCurrentUser(user);
+
+        var navList = document.querySelector('header nav ul');
+        if (navList && user && user.role === 'leader' && !navList.querySelector('a[href="admin.html"]')) {
+            var item = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = 'admin.html';
+            link.textContent = 'لوحة التحكم';
+            if (location.pathname.endsWith('/admin.html')) link.classList.add('active');
+            item.appendChild(link);
+            navList.appendChild(item);
+        }
+        var loginLink = document.querySelector('header nav a[href="login.html"]');
+        if (loginLink && user) {
+            loginLink.textContent = 'تسجيل الخروج';
+            loginLink.href = '#';
+            loginLink.classList.remove('active');
+            loginLink.addEventListener('click', logoutUser);
+        }
+
+    } catch (error) {
+        console.error('تعذر التحقق من جلسة المستخدم', error);
     }
-
-    if (lower.indexOf('arwa') !== -1 || lower.indexOf('أروى') !== -1 || lower.indexOf('اروى') !== -1 || lower.indexOf('نولره') !== -1 || lower.indexOf('ksu') !== -1) {
-        var ksuName = 'أروى';
-        if (lower.indexOf('نولره') !== -1) ksuName = 'نولره';
-        else if (lower.indexOf('sara') !== -1 || lower.indexOf('سارة') !== -1) ksuName = 'سارة';
-        return {
-            name: ksuName,
-            university: 'جامعة الملك سعود',
-            major: 'علوم الحاسب والمعلومات',
-            email: email,
-            role: 'student'
-        };
-    }
-
-    if (lower.indexOf('noura') !== -1 || lower.indexOf('نوره') !== -1 || lower.indexOf('pnu') !== -1) {
-        return {
-            name: 'نوره',
-            university: 'جامعة الأميرة نورة بنت عبدالرحمن',
-            major: 'علوم الحاسب والمعلومات',
-            email: email,
-            role: 'student'
-        };
-    }
-
-    return {
-        name: email.split('@')[0] || 'شهد',
-        university: 'جامعة الأمير سطام بن عبدالعزيز',
-        major: 'هندسة البرمجيات',
-        email: email,
-        role: 'student'
-    };
 }
 
 function getSharedGroupsStorage() {
-    try {
-        var raw = localStorage.getItem('unilink_shared_groups_v9');
-        if (raw !== null) return JSON.parse(raw || '[]');
-        var defs = [
-            {
-                university: 'جامعة الأمير سطام بن عبدالعزيز',
-                college: 'كلية الهندسة وعلوم الحاسب',
-                level: '7',
-                group_name: 'بناء البرمجيات',
-                course_code: 'SE 4111',
-                leader_name: 'شهد',
-                meeting_time: 'الإثنين 5:00 مساءً',
-                members: 145,
-                author: 'شهد'
-            },
-            {
-                university: 'جامعة الأمير سطام بن عبدالعزيز',
-                college: 'كلية الهندسة وعلوم الحاسب',
-                level: '7',
-                group_name: 'ضمان جودة البرمجيات والاختبار',
-                course_code: 'SE 4221',
-                leader_name: 'جنان',
-                meeting_time: 'الأربعاء 6:00 مساءً',
-                members: 118,
-                author: 'جنان'
-            },
-            {
-                university: 'جامعة الأمير سطام بن عبدالعزيز',
-                college: 'كلية الهندسة وعلوم الحاسب',
-                level: '6',
-                group_name: 'تطوير تطبيقات الويب',
-                course_code: 'CS 3821',
-                leader_name: 'ريم',
-                meeting_time: 'الثلاثاء 7:00 مساءً',
-                members: 94,
-                author: 'شهد'
-            },
-            {
-                university: 'جامعة الملك سعود',
-                college: 'كلية علوم الحاسب والمعلومات',
-                level: '5',
-                group_name: 'هندسة المتطلبات',
-                course_code: 'SWE 312',
-                leader_name: 'أروى',
-                meeting_time: 'الإثنين 4:30 مساءً',
-                members: 162,
-                author: 'أروى'
-            },
-            {
-                university: 'جامعة الأميرة نورة بنت عبدالرحمن',
-                college: 'كلية علوم الحاسب والمعلومات',
-                level: '3',
-                group_name: 'تطوير الويب',
-                course_code: 'WEB 210',
-                leader_name: 'دانة',
-                meeting_time: 'الأحد 5:00 مساءً',
-                members: 127,
-                author: 'نوره'
-            },
-            {
-                university: 'جامعة الأميرة نورة بنت عبدالرحمن',
-                college: 'كلية علوم الحاسب والمعلومات',
-                level: '4',
-                group_name: 'قواعد البيانات',
-                course_code: 'DB 240',
-                leader_name: 'أثير',
-                meeting_time: 'الثلاثاء 6:00 مساءً',
-                members: 88,
-                author: 'نوره'
-            }
-        ];
-        localStorage.setItem('unilink_shared_groups_v9', JSON.stringify(defs));
-        return defs;
-    } catch (e) {
-        return [];
-    }
+    return [];
 }
 
 function saveSharedGroupsStorage(list) {
@@ -446,7 +387,7 @@ function getGroupFiles(groupKey) {
     var all = getSharedGroupFilesStorage();
     var key = groupKey || 'default';
     if (all[key]) return all[key];
-    return all['SE 4111'] || [];
+   return [];
 }
 
 function addGroupFile(groupKey, item) {
@@ -461,4 +402,48 @@ function handleUniversitySelect(uniTitle, isSupported) {
     if (!isSupported) {
         alert('عذراً، الانتقال المباشر متاح حالياً لجامعات: الملك سعود، الأمير سطام بن عبدالعزيز، والأميرة نورة بنت عبدالرحمن فقط.');
     }
+}
+document.addEventListener("DOMContentLoaded", function () {
+    const currentPage = window.location.pathname.split("/").pop();
+
+    document.querySelectorAll("header nav a").forEach(function (link) {
+        link.classList.toggle("active",
+            link.getAttribute("href") === currentPage);
+    });
+    syncCurrentUser();
+});
+
+async function groupAPI(action, data) {
+    var options = {cache: 'no-store'};
+    var url = 'groups.php';
+    if (action === 'list' || action === 'detail' || action === 'edit_data') {
+        var query = new URLSearchParams(data || {});
+        if (action === 'edit_data') query.set('action', 'edit');
+        url += '?' + query.toString();
+    } else {
+        options.method = 'POST';
+        options.headers = {'Content-Type': 'application/json'};
+        options.body = JSON.stringify(Object.assign({}, data, {action: action}));
+    }
+    var response = await fetch(url, options);
+    var result = await response.json();
+    if (!response.ok || !result.ok) {
+        var error = new Error(result.error || 'تعذر تنفيذ الطلب');
+        error.status = response.status;
+        throw error;
+    }
+    return result;
+}
+async function sessionUser() {
+    var response = await fetch('auth.php?action=me', {cache:'no-store'});
+    if (response.status === 401) return null;
+    var result = await response.json();
+    if (!response.ok || !result.ok) throw new Error('تعذر التحقق من الجلسة');
+    return result.user;
+}
+function loginForPage() {
+    window.location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
+}
+function groupFilesUrl(g) {
+    return 'group-files.html?' + new URLSearchParams({id:g.id,title:g.group_name,code:g.course_code,uni:g.university});
 }

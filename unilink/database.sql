@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS groups_table (
     course_code VARCHAR(80) NOT NULL,
     leader_name VARCHAR(150) NOT NULL,
     meeting_time VARCHAR(150) DEFAULT '',
+    invite_link VARCHAR(500) NOT NULL DEFAULT '',
+    owner_id INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -37,4 +39,13 @@ CREATE TABLE IF NOT EXISTS shares_table (
     file_name VARCHAR(255) DEFAULT '',
     file_path VARCHAR(255) DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS university_verifications (
+    user_id INT NOT NULL,
+    university VARCHAR(150) NOT NULL,
+    university_email VARCHAR(150) NOT NULL,
+    verified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, university),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

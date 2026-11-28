@@ -379,3 +379,110 @@ input[readonly] {
         justify-content: center;
     }
 }
+.uni-logo {
+    width: 160px;
+    height: 140px;
+    object-fit: contain;
+    align-self: center;
+    margin-bottom: 12px;
+}
+.pnu-logo {
+    width: 160px;
+    height: 140px;
+    transform: scale(1.5);
+}
+.kku-logo {
+    margin-bottom: 12px;
+    transform: scale(1.3);
+}
+.uni-logo[src$="taibah.svg"] {
+    transform: scale(1.5);
+}
+
+.uni-logo[src$="iau.png"] {
+    transform: scale(1.5);
+}
+
+.uni-logo[src$="/qu.svg"] {
+    transform: scale(1.4);
+}
+
+.uni-logo[src$="uoh.png"] {
+    transform: scale(1.5);
+}
+
+.uni-logo[src$="ju.svg"] {
+    transform: scale(1.4);
+}
+.uni-logo[src$="/kau.png"] {
+    transform: scale(1.5);
+}
+
+.uni-logo[src$="/bu.svg"] {
+    transform: scale(1.5);
+}
+.site-logo {
+    width: 220px;
+    height: 65px;
+    object-fit: cover;
+    display: block;
+}
+header nav ul {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+header nav a {
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+header nav a:hover {
+    background-color: #E4F2F2;
+    color: #008080;
+}
+
+header nav a.active {
+    background-color: #008080;
+    color: white;
+}
+header {
+    justify-content: flex-start;
+    gap: 40px;
+}
+
+header nav {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+header nav ul {
+    justify-content: flex-start;
+    gap: 25px;
+}
+header {
+    direction: rtl;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 40px;
+}
+
+header > div:has(.site-logo),
+header > .site-logo {
+    order: -3;
+}
+
+header > nav {
+    order: -2;
+    flex: 0 0 auto;
+}
+
+header > div:not(:has(.site-logo)) {
+    order: 3;
+    margin-right: auto;
+}

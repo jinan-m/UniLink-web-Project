@@ -1,113 +1,56 @@
 <?php
 require_once __DIR__ . '/config.php';
-
+require_once __DIR__ . '/session-user.php';
+session_start();
+function shareResponse($data, $status = 200) {
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 $method = $_SERVER['REQUEST_METHOD'];
-
 if ($method === 'GET') {
     $uni = trim($_GET['university'] ?? '');
     $course = trim($_GET['course_code'] ?? '');
-
-    $sql = "SELECT * FROM shares_table WHERE 1=1";
-    $params = [];
-    $types = "";
-
-    if ($uni !== '') {
-        $sql .= " AND university LIKE ?";
-        $params[] = "%$uni%";
-        $types .= "s";
-    }
-    if ($course !== '') {
-        $sql .= " AND course_code LIKE ?";
-        $params[] = "%$course%";
-        $types .= "s";
-    }
-    $sql .= " ORDER BY id DESC";
-
-    $stmt = $conn->prepare($sql);
-    if ($types !== '') {
-        $stmt->bind_param($types, ...$params);
-    }
+    $stmt = $conn->prepare("SELECT id, university, course_code, title, content_type, text_body, summary, file_name FROM shares_table WHERE (? = '' OR university = ?) AND (? = '' OR course_code = ?) ORDER BY id DESC");
+    $stmt->bind_param('ssss', $uni, $uni, $course, $course);
     $stmt->execute();
-    $res = $stmt->get_result();
-    $rows = [];
-    while ($r = $res->fetch_assoc()) {
-        $rows[] = $r;
-    }
-    echo json_encode(['ok' => true, 'shares' => $rows], JSON_UNESCAPED_UNICODE);
-    exit;
+    shareResponse(['ok'=>true,'shares'=>$stmt->get_result()->fetch_all(MYSQLI_ASSOC)]);
 }
-
-if ($method === 'POST') {
-    $raw = file_get_contents('php://input');
-    $data = json_decode($raw, true);
-    if (!is_array($data) || empty($data)) {
-        $data = $_POST;
-    }
-
-    $uni = trim($data['university'] ?? ($data['adm-c-uni'] ?? ''));
-    $course = trim($data['course_code'] ?? ($data['adm-c-code'] ?? ''));
-    $title = trim($data['title'] ?? ($data['adm-c-title'] ?? ''));
-    $contentType = trim($data['content_type'] ?? 'ملخص');
-    $textBody = $data['text_body'] ?? '';
-    $summary = trim($data['summary'] ?? ($data['adm-c-summary'] ?? ''));
-
-    $fileName = '';
-    $filePath = '';
-
-    $uploadDir = __DIR__ . '/uploads';
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0775, true);
-    }
-
-    foreach (['source_file', 'file-upload', 'adm-c-file'] as $field) {
-        if (!empty($_FILES[$field]['name']) && $_FILES[$field]['error'] === UPLOAD_ERR_OK) {
-            $orig = basename($_FILES[$field]['name']);
-            $safe = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $orig);
-            $dest = $uploadDir . '/' . $safe;
-            if (move_uploaded_file($_FILES[$field]['tmp_name'], $dest)) {
-                $fileName = $orig;
-                $filePath = 'php/uploads/' . $safe;
-            }
-            break;
-        }
-    }
-
-    if ($uni === '' || $course === '' || $title === '') {
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => 'يرجى إدخال الجامعة ورمز المقرر والعنوان'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    $stmt = $conn->prepare("INSERT INTO shares_table (university, course_code, title, content_type, text_body, summary, file_name, file_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("ssssssss", $uni, $course, $title, $contentType, $textBody, $summary, $fileName, $filePath);
-    if ($stmt->execute()) {
-        echo json_encode([
-            'ok' => true,
-            'id' => $stmt->insert_id,
-            'file_name' => $fileName,
-            'file_path' => $filePath,
-            'message' => 'تمت إضافة المشاركة بنجاح'
-        ], JSON_UNESCAPED_UNICODE);
-    } else {
-        http_response_code(500);
-        echo json_encode(['ok' => false, 'error' => 'فشل حفظ المشاركة'], JSON_UNESCAPED_UNICODE);
-    }
-    exit;
+if ($method !== 'POST') shareResponse(['ok'=>false,'error'=>'الطريقة غير مدعومة'],405);
+$user = freshSessionUser($conn);
+if (!$user) shareResponse(['ok'=>false,'error'=>'يجب تسجيل الدخول'],401);
+$data = json_decode(file_get_contents('php://input'),true);
+if (!is_array($data)) shareResponse(['ok'=>false,'error'=>'بيانات غير صحيحة'],400);
+$uni = trim($data['university'] ?? '');
+$course = trim($data['course_code'] ?? '');
+$title = trim($data['title'] ?? '');
+$type = trim($data['content_type'] ?? '');
+$text = trim($data['text_body'] ?? '');
+$summary = trim($data['summary'] ?? '');
+$name = trim($data['file_name'] ?? '');
+$universities = ['جامعة الأمير سطام بن عبدالعزيز','جامعة الملك سعود','جامعة الأميرة نورة بنت عبدالرحمن','كل الجامعات'];
+if (!in_array($uni,$universities,true) || $course === '' || $title === '' || $summary === '') {
+    shareResponse(['ok'=>false,'error'=>'يرجى تعبئة الحقول المطلوبة'],400);
 }
-
-if ($method === 'DELETE') {
-    $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-    if ($id <= 0) {
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => 'معرف المشاركة غير صالح'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    $stmt = $conn->prepare("DELETE FROM shares_table WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    echo json_encode(['ok' => true, 'message' => 'تم حذف المشاركة'], JSON_UNESCAPED_UNICODE);
-    exit;
+if (($user['role'] ?? '') !== 'leader' && $uni !== $user['university']) {
+    shareResponse(['ok'=>false,'error'=>'يمكنك النشر لجامعتك فقط'],403);
 }
-
-http_response_code(405);
-echo json_encode(['ok' => false, 'error' => 'الطريقة غير مدعومة'], JSON_UNESCAPED_UNICODE);
+if (mb_strlen($course)>80 || mb_strlen($title)>200) shareResponse(['ok'=>false,'error'=>'العنوان أو رمز المقرر طويل جداً'],400);
+$path = '';
+if ($type === 'نص') {
+    if ($text === '') shareResponse(['ok'=>false,'error'=>'أدخل محتوى النص'],400);
+    $name = '';
+} elseif ($type === 'ملف') {
+    $allowed = ['chapter4-html.pdf','chapter5-css.pdf','chapter8-php.pdf'];
+    if (!in_array($name,$allowed,true) || !is_file(__DIR__.'/resources/'.$name)) {
+        shareResponse(['ok'=>false,'error'=>'اختر ملفاً جاهزاً من القائمة'],400);
+    }
+    $path = 'resources/'.$name;
+    $text = '';
+} else {
+    shareResponse(['ok'=>false,'error'=>'نوع المصدر غير مدعوم'],400);
+}
+$stmt = $conn->prepare('INSERT INTO shares_table (university,course_code,title,content_type,text_body,summary,file_name,file_path) VALUES (?,?,?,?,?,?,?,?)');
+$stmt->bind_param('ssssssss',$uni,$course,$title,$type,$text,$summary,$name,$path);
+$stmt->execute();
+shareResponse(['ok'=>true,'id'=>$stmt->insert_id,'message'=>'تم نشر المصدر'],201);
